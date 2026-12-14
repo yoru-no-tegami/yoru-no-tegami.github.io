@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Entrance</title>
+<link rel="stylesheet" href="style.css?v=318">
+<style>
+  #wrap { position:fixed; inset:0; overflow:hidden; display:none; background:#fffdfd; }
+  #frame { width:100%; height:100%; border:0; display:block; }
+</style>
+</head>
+<body>
+<div class="gate">
+  <div class="gate-box">
+    <h1><span>A</span><span>i</span><span>m</span><span class="c-lui">l</span><span>e</span><span>s</span><span>s</span> <span class="c-jam">j</span><span>o</span><span>u</span><span>r</span><span>n</span><span>e</span><span>y</span></h1>
+    <input type="password" id="pw" placeholder="Password" autocomplete="off">
+    <button id="go">Enter</button>
+    <p class="err" id="err"></p>
+  </div>
+</div>
+<div class="bgm-ask" id="bgm-ask" hidden>
+  <div class="bgm-ask-box">
+    <p>BGMを再生しますか？</p>
+    <div class="bgm-ask-btns">
+      <button type="button" id="bgm-yes">はい</button>
+      <button type="button" id="bgm-no">いいえ</button>
+    </div>
+  </div>
+</div>
+<div id="wrap"><iframe id="frame" title="Aimless journey"></iframe></div>
+<script>
+var PASSWORD_HASH = "005c5b83e3d9b7da6103f819764dc9054d4545c4e9dad2e6955ad027b4492d9d";
+var audio = null;
+var playerReady = false;
+var BASE_VOL = 0.2;
+var bgmState = 0;
+var bgmCbs = [];
+function loadBgm(cb) {
+  if (window.BGM_B64) { if (cb) cb(); return; }
+  if (cb) bgmCbs.push(cb);
+  if (bgmState === 1) return;
+  bgmState = 1;
+  function done() { bgmState = 2; var cbs = bgmCbs.splice(0); for (var ci = 0; ci < cbs.length; ci++) cbs[ci](); }
+  var s1 = document.createElement('script');
+  s1.src = 'bgm-data-1.js';
+  s1.onload = function () {
+    var s2 = document.createElement('script');
+    s2.src = 'bgm-data-2.js';
+    s2.onload = done;
+    s2.onerror = done;
+    document.head.appendChild(s2);
+  };
+  s1.onerror = done;
+  document.head.appendChild(s1);
+}
+function setBgmSrc(a) {
+  try {
+    var bin = atob(window.BGM_B64);
+    var bytes = new Uint8Array(bin.length);
+    for (var bi = 0; bi < bin.length; bi++) bytes[bi] = bin.charCodeAt(bi);
+    a.src = URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }));
+  } catch (e) { a.src = 'data:audio/mpeg;base64,' + window.BGM_B64; }
+}
+function makeAudio() {
+  var a = new Audio();
+  a.loop = true;
+  a.preload = 'auto';
+  if (window.BGM_B64) setBgmSrc(a);
+  else loadBgm(function () {
+    if (window.BGM_B64 && !a.src) {
+      setBgmSrc(a);
+      if (a === audio && sessionStorage.getItem('bgm') !== 'off' && sessionStorage.getItem('entered') === 'yes' && document.getElementById('bgm-ask').hidden) tryPlay();
+    }
+  });
+  return a;
+}
+function savePos() { if (audio) { try { sessionStorage.setItem('bgm-pos', String(audio.currentTime)); } catch (e) {} } }
+function seekSaved() {
+  var pos = parseFloat(sessionStorage.getItem('bgm-pos') || '0');
+  if (pos > 0 && isFinite(audio.duration) && pos < audio.duration - 1) { try { audio.currentTime = pos; } catch (e) {} }
+}
+var fadeTimer = null;
+    var bgmGen = 0, playPending = false;
+    function cancelFade() { bgmGen++; if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; } }
+    function stopNow() { cancelFade(); playPending = false; try { audio.pause(); } catch (e) {} audio.volume = BASE_VOL; }
+function fadeTo(target, dur, done) {
+  if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+  var from = audio.volume, t0 = Date.now();
+  fadeTimer = setInterval(function () {
+    var k = Math.min(1, (Date.now() - t0) / dur);
+    var e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    audio.volume = Math.max(0, Math.min(1, from + (target - from) * e));
+    if (k >= 1) { clearInterval(fadeTimer); fadeTimer = null; if (done) done(); }
+  }, 30);
+}
+function fadeIn() { fadeTo(BASE_VOL, 1400); }
+function fadeOutPause() {
+  if (audio.paused) return;
+  if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+  var from = audio.volume, t0 = Date.now(), dur = 1600, gen = bgmGen;
+  fadeTimer = setInterval(function () {
+    if (gen !== bgmGen) { clearInterval(fadeTimer); fadeTimer = null; return; }
+    var k = Math.min(1, (Date.now() - t0) / dur);
+    audio.volume = Math.max(0, from * Math.pow(0.001, k));
+    if (k >= 1) { clearInterval(fadeTimer); fadeTimer = null; audio.pause(); audio.volume = BASE_VOL; }
+  }, 30);
+}
+function tryPlay() {
+  cancelFade(); var gen = bgmGen; playPending = true;
+  var wasPaused = audio.paused;
+  if (audio.readyState >= 1) seekSaved();
+  else audio.addEventListener('loadedmetadata', seekSaved, { once: true });
+  if (wasPaused) audio.volume = 0;
+  var p = audio.play();
+  if (p && p.then) p.then(function () { if (gen !== bgmGen || sessionStorage.getItem('bgm') === 'off') { try { audio.pause(); } catch (e) {} return; } playPending = false; fadeIn(); }).catch(function () { if (gen === bgmGen) playPending = false; }); else playPending = false;
+}
+function initPlayer() {
+  if (playerReady) return;
+  playerReady = true;
+  if (!audio) { if (sessionStorage.getItem('bgm') === 'off') { audio = new Audio(); audio.loop = true; } else audio = makeAudio(); }
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'bgm-btn';
+  btn.setAttribute('aria-label', 'BGMのオン・オフ');
+  btn.textContent = '♪';
+  document.body.appendChild(btn);
+  var style = document.createElement('style');
+  style.textContent = '#bgm-btn{ position:fixed; top:12px; right:12px; z-index:80; width:40px; height:40px; border-radius:50%; border:1px solid #eedfe2; background:rgba(255,255,255,.92); color:#b08a94; font-size:17px; line-height:1; cursor:pointer; box-shadow:0 3px 10px rgba(160,106,118,.14); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }'
+    + '#bgm-btn.on{ background:#f6eeee; color:#8e4a5b; border-color:#b98a94; }';
+  document.head.appendChild(style);
+  function reflect() { btn.classList.toggle('on', !audio.paused); }
+  btn.addEventListener('click', function () {
+    if (!audio.paused || playPending) { sessionStorage.setItem('bgm', 'off'); stopNow(); btn.classList.remove('on'); }
+    else { sessionStorage.setItem('bgm', 'on'); if (!audio.src) { loadBgm(function () { if (window.BGM_B64 && !audio.src) { setBgmSrc(audio); if (sessionStorage.getItem('bgm') !== 'off') tryPlay(); } }); } else tryPlay(); }
+  });
+  audio.addEventListener('play', reflect);
+  audio.addEventListener('pause', reflect);
+  reflect();
+  setInterval(function () { if (!audio.paused) savePos(); }, 500);
+  window.addEventListener('pagehide', function () { savePos(); fadeOutPause(); });
+  document.addEventListener('freeze', function () { if (!audio.paused) { hiddenWasPlaying = true; fadeOutPause(); savePos(); } });
+  var hiddenWasPlaying = false;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      hiddenWasPlaying = !audio.paused;
+      if (!audio.paused) { fadeOutPause(); savePos(); }
+    } else if (hiddenWasPlaying && sessionStorage.getItem('bgm') !== 'off') {
+      tryPlay();
+    }
+  });
+  var awayWasPlaying = false;
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'bgm-away' && audio && !audio.paused) { awayWasPlaying = true; fadeOutPause(); savePos(); }
+  });
+  function resumeAway() { if (awayWasPlaying && sessionStorage.getItem('bgm') !== 'off') { awayWasPlaying = false; tryPlay(); } }
+  window.addEventListener('focus', resumeAway);
+  window.addEventListener('pageshow', resumeAway);
+  if (sessionStorage.getItem('bgm') !== 'off') {
+    sessionStorage.setItem('bgm', 'on');
+    tryPlay();
+    var kick = function () {
+      if (audio.paused && sessionStorage.getItem('bgm') !== 'off') tryPlay();
+    };
+    document.addEventListener('pointerdown', kick);
+    document.getElementById('frame').addEventListener('load', function () {
+      try { document.getElementById('frame').contentWindow.document.addEventListener('pointerdown', kick); } catch (e) {}
+    });
+  }
+}
+function showShell() {
+  document.querySelector('.gate').style.display = 'none';
+  document.getElementById('wrap').style.display = 'block';
+  var fr = document.getElementById('frame');
+  if (!fr.getAttribute('src')) { var lp = null; try { lp = sessionStorage.getItem('last-page'); } catch (e) {} if (lp && !/^[a-z0-9\-]+\.html([?#].*)?$/i.test(lp)) lp = null; fr.src = lp || 'home.html'; }
+  initPlayer();
+}
+async function sha256(text) {
+  var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+}
+async function enter() {
+  var v = document.getElementById('pw').value;
+  if (await sha256(v) === PASSWORD_HASH) {
+    sessionStorage.setItem('entered', 'yes');
+    document.getElementById('bgm-ask').hidden = false;
+  } else {
+    document.getElementById('err').textContent = 'パスワードが違います。';
+  }
+}
+document.getElementById('bgm-yes').addEventListener('click', function () {
+  sessionStorage.setItem('bgm', 'on');
+  loadBgm();
+  if (!audio) audio = makeAudio();
+  document.getElementById('bgm-ask').hidden = true;
+  showShell();
+});
+document.getElementById('bgm-no').addEventListener('click', function () {
+  sessionStorage.setItem('bgm', 'off');
+  document.getElementById('bgm-ask').hidden = true;
+  showShell();
+});
+document.getElementById('go').addEventListener('click', enter);
+document.getElementById('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') enter(); });
+if (sessionStorage.getItem('entered') === 'yes') showShell();
+/* ===== 見ていたページを覚えて、リロード時に戻す ===== */
+(function () {
+  var fr = document.getElementById('frame');
+  function current() {
+    try {
+      var loc = fr.contentWindow.location;
+      if (loc.protocol !== 'https:' && loc.protocol !== 'http:') return null;
+      var name = loc.pathname.split('/').pop();
+      if (!name || name === 'index.html' || name === 'app.html') return null;
+      return name + loc.search + loc.hash;
+    } catch (e) { return null; }
+  }
+  function save() { var c = current(); if (c) { try { sessionStorage.setItem('last-page', c); } catch (e) {} } }
+  fr.addEventListener('load', save);
+  setInterval(save, 1000);
+  var last = null;
+  try { last = sessionStorage.getItem('last-page'); } catch (e) {}
+  if (last && !/^[a-z0-9\-]+\.html([?#].*)?$/i.test(last)) { try { sessionStorage.removeItem('last-page'); } catch (e) {} last = null; }
+  if (last && !fr.getAttribute('src') && sessionStorage.getItem('entered') === 'yes') fr.src = last;
+})();
+
+</script>
+</body>
+</html>
