@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Media — Aimless journey</title>
+<link rel="stylesheet" href="style.css?v=318">
+<script src="common.js?v=318"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="title">Media</div>
+    <div class="tagline">イラスト・テンプレート</div>
+  </header>
+    <nav class="main">
+    <a href="home.html"><span class="en">Start here</span><span class="jp">トップ</span></a>
+    <a href="database.html"><span class="en">Database</span><span class="jp">設定資料</span></a>
+    <a href="stories.html"><span class="en">Short stories</span><span class="jp">短編</span></a>
+    <a href="media.html" class="now"><span class="en">Media</span><span class="jp">ギャラリー</span></a>
+  </nav>
+
+  <div class="tabs" id="mtabs">
+    <button type="button" data-sec="illust" class="now">Illust</button>
+    <button type="button" data-sec="template">Template</button>
+  </div>
+
+  <div id="sec-illust">
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div id="sec-template" hidden>
+    <div class="grid" id="tgrid"></div>
+  </div>
+
+  <footer class="site">© akibi_n</footer>
+  <div class="mview" id="mview" hidden>
+    <div class="mview-back" id="mview-back"></div>
+    <div class="mview-box">
+      <button type="button" class="mview-close" id="mview-close" aria-label="閉じる">×</button>
+      <div class="mview-imgs" id="mimgs"></div>
+      <span class="mview-count" id="mcount" hidden></span><button type="button" id="mkoteveil" hidden>⟡ コテ同 ⟡　タップで見る</button><p class="mview-scrollnote" id="mhint" hidden>↓ 縦にスクロールすると、つづきの画像が見られます</p>
+      <button type="button" class="mview-nav prev" id="mprev" aria-label="前へ">‹</button>
+      <button type="button" class="mview-nav next" id="mnext" aria-label="次へ">›</button>
+      <p class="mview-cap" id="mcap"></p>
+      <button type="button" class="mview-back-btn" id="mback">戻る</button>
+      <p class="mview-linkwrap"><a class="btn" id="mpostlink" href="#" target="_blank" rel="noopener" style="display:none;">解説を読む</a><a class="btn" id="mworklink" href="#" style="display:none;">小説を読む</a><a class="btn" id="mpostview" href="#" target="_blank" rel="noopener" style="display:none;">投稿を見る</a></p>
+    </div>
+  </div>
+
+</div>
+<script>
+// Illust / Template の切り替え
+document.getElementById('mtabs').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#mtabs button').forEach(function (x) { x.classList.remove('now'); });
+  b.classList.add('now');
+  document.getElementById('sec-illust').hidden = b.dataset.sec !== 'illust';
+  document.getElementById('sec-template').hidden = b.dataset.sec !== 'template';
+  var shown = document.getElementById('sec-' + b.dataset.sec);
+  // 初めて開いた時と同じ、画像ごとの時間差ふわっと表示をやり直す
+  var cells = shown.querySelectorAll('.grid .cell');
+  cells.forEach(function (c, i) {
+    c.classList.add('rv'); c.classList.remove('in');
+    c.style.transitionDelay = Math.min(i, 11) * 65 + 'ms';
+  });
+  void shown.offsetWidth;
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add('in'); io.unobserve(en.target);
+          setTimeout(function () { en.target.style.transitionDelay = ''; }, 1000);
+        }
+      });
+    }, { threshold: 0, rootMargin: '0px 0px -4% 0px' });
+    cells.forEach(function (c) { io.observe(c); });
+  } else {
+    cells.forEach(function (c) { c.classList.add('in'); });
+  }
+});
+var ITEMS = [
+  { src: 'images/media/ill-20251016-01.jpg', cap: '作ってもらったローディング画面可愛すぎるのでヘッダーにする！！🐍🐇.⋆⟡', post: 'https://x.com/akibi_n/status/1978877162280358014' },
+  { src: 'images/media/ill-20251027-01.jpg', cap: 'とんでもない美人カップル 美の暴力', post: 'https://x.com/akibi_n/status/1982807681690665466' },
+  { src: 'images/media/ill-20251101-01.jpg', cap: '𝐁𝐫𝐨𝐭𝐡𝐞𝐫🐍 × 𝐒𝐢𝐬𝐭𝐞𝐫🐇', post: 'https://x.com/akibi_n/status/1997682111156003264', work: 'Sanctum of You' },
+  { src: 'images/media/ill-20251106-01.jpg', cap: '『透ける仮面』', post: 'https://x.com/akibi_n/status/1986370075948163313', grp: 'kamen', work: '透ける仮面' },
+  { src: 'images/media/ill-20251106-02.jpg', cap: '仮面なし ver.', post: 'https://x.com/akibi_n/status/1986370110190502046', grp: 'kamen', work: '透ける仮面' },
+  { src: 'images/media/ill-20260408-01.jpg', cap: '【告知】 4月8日16:00より、「期間限定召喚 ジャミル＆ルイーザ[マスカレードドレス] ver.」を開催予定です。', post: 'https://x.com/akibi_n/status/2041747630188065055', grp: 'kamen' },
+  { src: 'images/media/ill-20251211-01.jpg', cap: '☀️🤍︎🔔🐇⋆.·✦ 🐺🐍登場イベの原作ヒロイン衣装で🪄︎︎ (⚠︎︎コテ同)', post: 'https://x.com/akibi_n/status/1999110391490863385', grp: 'kote-banner', kote: true },
+  { src: 'images/media/ill-20251211-03.jpg', cap: '【召喚】 現在、「アメリア＆ルイーザ[リバティドレス] ver.」が開催中です。', post: 'https://x.com/akibi_n/status/2043188439609471443', grp: 'kote-banner', kote: true },
+  { src: 'images/media/ill-20251211-02.jpg', cap: '🐇🤍 ⸝꙳.⋆ (⚠︎︎コテ同)', post: 'https://x.com/akibi_n/status/1999106686502740117', kote: true },
+  { src: 'images/media/ill-20251222-01.jpg', cap: '「また明日」 𓈒﹏ 🐍 × 🐇 ﹏𓈒', post: 'https://x.com/akibi_n/status/2003107197870604594' },
+  { src: 'images/media/ill-20251224-01.jpg', cap: '🤍𝟐𝟎𝟐𝟓.𝟏𝟐.𝟐𝟒 𝐇𝐚𝐩𝐩𝐲 𝐇𝐨𝐥𝐢𝐝𝐚𝐲𝐬🎄⟡.·', post: 'https://x.com/akibi_n/status/2003480721370022289' },
+  { src: 'images/media/ill-20251231-02.jpg', cap: '☾𓂃⟡.·🐇🎂💐 「朝弱いのに、今日は早く目が覚めちゃった。誕生日に浮かれる子どもみたいでなんか恥ずかしいな……」', post: 'https://x.com/akibi_n/status/2006078383529288119', grp: 'bed', link: 'https://x.com/akibi_n/status/2006198675303981394' },
+  { src: 'images/media/ill-20251231-01.jpg', cap: 'お誕生日同じなので向かい合ってます🥰', post: 'https://x.com/akibi_n/status/2006077160025645135', grp: 'bed' },
+  { src: 'images/media/ill-20251231-03.jpg', cap: '🐇 .⋆⟡', post: 'https://x.com/akibi_n/status/2006078394384134642', grp: 'bed' },
+  { src: 'images/media/ill-20260101-01.jpg', cap: '︎ ︎ ︎ ︎ ︎ ︎ ︎ ︎ ︎ ︎ ︎ ︎ ︎ ︎ ︎ ︎ ︎ ︎ ︎ ︎ ︎ ︎ ︎ ︎ ︎ ︎ ︎ ︎ ︎ ︎…', post: 'https://x.com/akibi_n/status/2006379841017278556' },
+  { src: 'images/media/ill-20260101-02.jpg', cap: '', post: 'https://x.com/akibi_n/status/2052568993333236055', work: '布越しの口付け' },
+  { src: 'images/media/ill-20260111-01.jpg', cap: 'コテ同の🐍🐇切り抜きver.なんですけど、本当にこの🐇の気の抜けた微笑みとそれをそっと見つめる🐍の図、やばくないですか……', post: 'https://x.com/akibi_n/status/2010018078302900292' },
+  { src: 'images/media/ill-20260115-01.jpg', cap: 'FFさんからいただきました…；； めちゃくちゃ最高の🐍🐇なので見てください…号泣', post: 'https://x.com/akibi_n/status/2011492260446458079', grp: 'penn' },
+  { src: 'images/media/ill-20260115-02.jpg', cap: 'ロゴなしver.', post: 'https://x.com/akibi_n/status/2011494609009197564', grp: 'penn' },
+  { src: 'images/media/ill-20260117-01.jpg', cap: '17歳と〇さい (⚠︎幼児化)', post: 'https://x.com/akibi_n/status/2012249008215933406' },
+  { src: 'images/media/ill-20260203-01.jpg', cap: '🐍🐇の称号並べてみた〜！⟡.·', post: 'https://x.com/akibi_n/status/2018658517218189780', grp: 'shogo' },
+  { src: 'images/media/ill-20260203-02.jpg', cap: '🐍🐇の称号並べてみた〜！⟡.·', post: 'https://x.com/akibi_n/status/2018658517218189780', grp: 'shogo' },
+  { src: 'images/media/ill-20260204-01.jpg', cap: 'とある日の2-Cでの様子💭', post: 'https://x.com/akibi_n/status/2019057570024190027' },
+  { src: 'images/media/ill-20260217-01.jpg', cap: '𝑳‌𝑶‌𝑽‌𝑬なFFさんからいただいたちび🐍🐇、可愛すぎるので見てください！！！😭😭😭😭差分の笑顔と照れ顔も最高に可愛い…', post: 'https://x.com/akibi_n/status/2023554569750671823', grp: 'chibi' },
+  { src: 'images/media/ill-20260217-02.jpg', cap: '𝑳‌𝑶‌𝑽‌𝑬なFFさんからいただいたちび🐍🐇、可愛すぎるので見てください！！！😭😭😭😭差分の笑顔と照れ顔も最高に可愛い…', post: 'https://x.com/akibi_n/status/2023554569750671823', grp: 'chibi' },
+  { src: 'images/media/ill-20260311-01.jpg', cap: '大好きなふぉろわーさんから🐍🐇の出会いイラストいただいてしまい、本当にやばいです、助けて…号泣 2人の出会いを読んでくれ…', post: 'https://x.com/akibi_n/status/2031465130001838215' },
+  { src: 'images/media/ill-20260311-02.jpg', cap: '🐺の人(@JH_1O11 )がイラストを広告みたいな加工してくれてあの、ガチで、やばい、動悸、', post: 'https://x.com/akibi_n/status/2031695249459065229', grp: 'dance-ad' },
+  { src: 'images/media/ill-20260311-03.jpg', cap: '本気でやばい', post: 'https://x.com/akibi_n/status/2031747692247064929', grp: 'dance-ad' },
+  { src: 'images/media/ill-20260310-01.jpg', cap: '𝑳‌𝑶‌𝑽‌𝑬フォロワーさんから頂いた🐍🐇神絵を見てください‼️‼️‼️😭😭本当に良すぎて見る度に脳が溶ける……表情も色…', post: 'https://x.com/akibi_n/status/2031289500723491240', grp: 'dance-ad' },
+  { src: 'images/media/ill-20260315-01.jpg', cap: '【COUNTDOWN】貴方も、そんな簡単に人を信じたらだめよ？', post: 'https://x.com/akibi_n/status/2033017565434581333', grp: 'countdown' },
+  { src: 'images/media/ill-20260315-03.jpg', cap: '🐍🐇𝐂𝐎𝐔𝐍𝐓𝐃𝐎𝐖𝐍⏱️⟡.·', post: 'https://x.com/akibi_n/status/2033017578113872232', grp: 'countdown' },
+  { src: 'images/media/ill-20260315-02.jpg', cap: '大好きなフォロワーさんが誕生花と🐇ちゃんを描いて下さったんだけど、あまりに良すぎてべしょべしょに泣いてる……😭😭😭うう゛', post: 'https://x.com/akibi_n/status/2032921425879990738' },
+  { src: 'images/media/ill-20260405-01.jpg', cap: 'あの、引用元2枚目の🐍を、まさかの描いてくださって、本当にやばいので見てください！！号泣 何これ色気ありすぎる😭😭ちょっ…', post: 'https://x.com/akibi_n/status/2040749499912696302' },
+  { src: 'images/media/ill-20260424-01.jpg', cap: '『夜一夜』', post: 'https://x.com/akibi_n/status/2047364843049791638', work: '夜一夜' },
+  { src: 'images/media/ill-20260506-01.jpg', cap: '＼⋱✨4月1日(月)発売決定✨⋰／ 『 今宵限りのエスコート 』 魔法学校で開かれたダンスパーティー。色も形も違う恋が交', post: 'https://x.com/akibi_n/status/2051697525204381711' },
+  { src: 'images/media/ill-20260509-01.jpg', cap: '好きフォロワーさんが私のバスケ部🐍の投稿見て描いてくださって、あの、ちょっと、やばくて、見てくださいお願いしますみんなも…', post: 'https://x.com/akibi_n/status/2053126128894959744' },
+  { src: 'images/media/ill-20260623-01.jpg', cap: '好きフォロワーさんからファンアート頂いてちょっとやばいのでみんなも巻き添えにしてやばくなってもらおうと思います、可愛い゛', post: 'https://x.com/akibi_n/status/2069229460659065219' },
+  { src: 'images/media/ill-20260823-01.jpg', cap: 'フォロワーさんからなんの予告なく送られてきて飛び跳ねたシリーズ‼️この🐇まじでまじで可愛くて……細部までこだわってくれて', post: 'https://x.com/akibi_n/status/2091353432619880559', grp: 'g880559', kote: true },
+  { src: 'images/media/ill-20260823-02.jpg', cap: 'フォロワーさんからなんの予告なく送られてきて飛び跳ねたシリーズ‼️この🐇まじでまじで可愛くて……細部までこだわってくれて', post: 'https://x.com/akibi_n/status/2091353432619880559', grp: 'g880559', kote: true }
+];
+var TEMPLATES = [
+  { src: 'images/media/tpl-20250726-01.jpg', cap: '学生証🪄︎︎', post: 'https://x.com/akibi_n/status/1948775282279940461' },
+  { src: 'images/media/tpl-20251015-01.jpg', cap: '【愛について教えてください】 解説はリプへ 𓂃 ✍︎', post: 'https://x.com/akibi_n/status/1978464472420491342' },
+  { src: 'images/media/tpl-20251015-02.jpg', cap: '【愛について教えてください】 解説はリプへ 𓂃 ✍︎', post: 'https://x.com/akibi_n/status/1978464472420491342' },
+  { src: 'images/media/tpl-20251025-01.jpg', cap: '𝗖𝗵𝗮𝗿𝗮𝗰𝘁𝗲𝗿 𝗧𝗲𝗺𝗽𝗹𝗮𝘁𝗲 - 𝗦𝗰𝗵𝗼𝗼𝗹 𝗩𝗲𝗿. -', post: 'https://x.com/akibi_n/status/1981781350014496906' },
+  { src: 'images/media/tpl-20251025-02.jpg', cap: '𝗖𝗵𝗮𝗿𝗮𝗰𝘁𝗲𝗿 𝗧𝗲𝗺𝗽𝗹𝗮𝘁𝗲 - 𝗦𝗰𝗵𝗼𝗼𝗹 𝗩𝗲𝗿. -', post: 'https://x.com/akibi_n/status/1981781350014496906' },
+  { src: 'images/media/tpl-20251103-01.jpg', cap: 'ゲームデザイン風にしてもらったのでやり直し！✎𓂃𓈒𓂂𓏸', post: 'https://x.com/akibi_n/status/1985323796581220629', grp: 'g220629' },
+  { src: 'images/media/tpl-20251103-02.jpg', cap: 'ゲームデザイン風にしてもらったのでやり直し！✎𓂃𓈒𓂂𓏸', post: 'https://x.com/akibi_n/status/1985323796581220629', grp: 'g220629' },
+  { src: 'images/media/tpl-20251108-01.jpg', cap: '◤ 𝐒𝐭𝐮𝐝𝐞𝐧𝐭 𝐈𝐃 𝐂𝐚𝐫𝐝 ◢', post: 'https://x.com/akibi_n/status/1987152589008630240' },
+  { src: 'images/media/tpl-20251201-01.jpg', cap: '𝐂𝐡𝐚𝐫𝐚𝐜𝐭𝐞𝐫 𝐓𝐞𝐦𝐩𝐥𝐚𝐭𝐞 - 𝐃𝐚𝐭𝐞 𝐕𝐞𝐫. -', post: 'https://x.com/akibi_n/status/1995501190764007513' },
+  { src: 'images/media/tpl-20251201-02.jpg', cap: '𝐂𝐡𝐚𝐫𝐚𝐜𝐭𝐞𝐫 𝐓𝐞𝐦𝐩𝐥𝐚𝐭𝐞 - 𝐃𝐚𝐭𝐞 𝐕𝐞𝐫. -', post: 'https://x.com/akibi_n/status/1995501190764007513' },
+  { src: 'images/media/tpl-20251201-03.jpg', cap: '𝐂𝐡𝐚𝐫𝐚𝐜𝐭𝐞𝐫 𝐓𝐞𝐦𝐩𝐥𝐚𝐭𝐞 - 𝐃𝐚𝐭𝐞 𝐕𝐞𝐫. -', post: 'https://x.com/akibi_n/status/1995501190764007513' },
+  { src: 'images/media/tpl-20251201-04.jpg', cap: '𝐂𝐡𝐚𝐫𝐚𝐜𝐭𝐞𝐫 𝐓𝐞𝐦𝐩𝐥𝐚𝐭𝐞 - 𝐃𝐚𝐭𝐞 𝐕𝐞𝐫. -', post: 'https://x.com/akibi_n/status/1995501190764007513' },
+  { src: 'images/media/tpl-20251215-01.jpg', cap: '.⋆1分でわかるジャミルイ⟡.·', post: 'https://x.com/akibi_n/status/2000570955006115881' },
+  { src: 'images/media/tpl-20251222-01.jpg', cap: 'なんとなくわかるうちCP関係', post: 'https://x.com/akibi_n/status/2003030732097384485' },
+  { src: 'images/media/tpl-20260116-01.jpg', cap: '·.⟡ 𝐬𝐡𝐢𝐩 𝐚𝐞𝐬𝐭𝐡𝐞𝐭𝐢𝐜 ⟡.·', post: 'https://x.com/akibi_n/status/2011884720284713029' },
+  { src: 'images/media/tpl-20260119-01.jpg', cap: '私も便乗して…！！回答していただいたものは基本ここに公開することはないので、コテでなくご本人からでもぜひお願いします…🥰', post: 'https://x.com/akibi_n/status/2012913084491350462' },
+  { src: 'images/media/tpl-20260209-01.jpg', cap: '✎ 𝐑𝐄𝐏𝐎𝐑𝐓 𝐂𝐀𝐑𝐃𓂃𓈒𓂂 🐇⋆˙⟡', post: 'https://x.com/akibi_n/status/2020833088142733759' },
+  { src: 'images/media/tpl-20260214-01.jpg', cap: '𝐅𝐨𝐫 𝐦𝐲 𝐕𝐚𝐥𝐞𝐧𝐭𝐢𝐧𝐞🍫𝟐𝟎𝟐𝟔 ⸝·⸝⋆꙳', post: 'https://x.com/akibi_n/status/2022325299879526489' },
+  { src: 'images/media/tpl-20260217-01.jpg', cap: '【どこまで許せる？】', post: 'https://x.com/akibi_n/status/2023546191066300587' },
+  { src: 'images/media/tpl-20260221-01.jpg', cap: '︎♥︎恋愛事情テンプレ♥︎', post: 'https://x.com/akibi_n/status/2024868864216162347' },
+  { src: 'images/media/tpl-20260222-01.jpg', cap: '【猫になったあなた】', post: 'https://x.com/akibi_n/status/2025516611336372663' },
+  { src: 'images/media/tpl-20260228-01.jpg', cap: '【 Fügung (天の配剤) 】', post: 'https://x.com/akibi_n/status/2027458765608611921', grp: 'g20260228', link: 'https://x.com/akibi_n/status/2027458776266379513' },
+  { src: 'images/media/tpl-20260228-02.jpg', cap: '解説✍🏻⋆˙⟡', post: 'https://x.com/akibi_n/status/2027458776266379513', grp: 'g20260228' },
+  { src: 'images/media/tpl-20260302-01.jpg', cap: '·.⟡💍 𝐖𝐞𝐝𝐝𝐢𝐧𝐠 𝐓𝐞𝐦𝐩𝐥𝐚𝐭𝐞 𝟐𝟎𝟐𝟔 💐⟡.·', post: 'https://x.com/akibi_n/status/2028436507116392726' },
+  { src: 'images/media/tpl-20260303-01.jpg', cap: '🗣︎ 𝐃𝐈𝐀𝐋𝐎𝐆𝐔𝐄 𝐒𝐇𝐄𝐄𝐓 💬 🐇🐍⋆˙⟡', post: 'https://x.com/akibi_n/status/2028551507785007259', grp: 'dialogue' },
+  { src: 'images/media/tpl-20260304-01.jpg', cap: '🗣︎ 𝐃𝐈𝐀𝐋𝐎𝐆𝐔𝐄 𝐒𝐇𝐄𝐄𝐓 💬 🐍⋆˙⟡', post: 'https://x.com/akibi_n/status/2029148700464038313', grp: 'dialogue' },
+  { src: 'images/media/tpl-20260418-01.jpg', cap: '深層心理マトリクス𓂃✍︎', post: 'https://x.com/akibi_n/status/2045191318318805472', grp: 'g20260418', link: 'https://x.com/akibi_n/status/2045191560527319210' },
+  { src: 'images/media/tpl-20260418-02.jpg', cap: '解説✍🏻', post: 'https://x.com/akibi_n/status/2045191560527319210', grp: 'g20260418' },
+  { src: 'images/media/tpl-20260506-01.jpg', cap: '📷 𝐔𝐬𝐠𝐫𝐚𝐦 💭 ̖́-', post: 'https://x.com/akibi_n/status/2051913017475153941' }
+];
+function resolveSrc(src) {
+  var fn = src.split('/').pop();
+  return (window.MEDIA_IMG && window.MEDIA_IMG[fn]) || src;
+}
+function toGroups(items, groupSamePost) {
+  var gs = [];
+  items.forEach(function (it, idx) {
+    var key = it.grp ? 'g:' + it.grp : (groupSamePost && it.post ? 'p:' + it.post : 's:' + idx);
+    var last = gs[gs.length - 1];
+    if (last && last.key === key) { last.items.push(it); }
+    else { gs.push({ key: key, items: [it], cap: it.cap, post: it.link || it.post, link: it.link, work: it.work, kote: !!it.kote }); }
+  });
+  return gs;
+}function fillGrid(gridId, groups) {
+  var grid = document.getElementById(gridId);
+  if (!groups.length) { grid.innerHTML = '<p class="small">画像は準備中です。</p>'; return; }
+  var html = '', koteHead = false;
+  groups.forEach(function (g, i) {
+    if (g.kote && !koteHead) { html += '<div class="kote-head">⟡ コテ同 ⟡</div>'; koteHead = true; }
+    var badge = g.items.length > 1 ? '<span class="cnt">' + g.items.length + '</span>' : '';
+    var zs = g.items[0].zoom ? 'background-size:' + g.items[0].zoom + '% auto;' : '';
+    var key = g.items[0].src.split('/').pop();
+    var bg = (window.MEDIA_THUMB && window.MEDIA_THUMB[key]) ? 'background-image:url(' + window.MEDIA_THUMB[key] + ');' : '';
+    html += '<div class="cell protected' + (g.kote ? ' kote' : '') + '" data-i="' + i + '" data-key="' + key + '" style="' + zs + bg + '">' + badge + '</div>';
+  });
+  grid.innerHTML = html;
+}
+var cur = { groups: [], i: 0, showLink: false, koteRevealed: false };
+function renderViewer() {
+  var g = cur.groups[cur.i];
+  var box = document.getElementById('mimgs');
+  // コテ同は画像を入れる前に必ずモザイク状態にする（一瞬でも素の画像を見せない）
+  var veiled = !!g.kote && !cur.koteRevealed;
+  box.classList.toggle('kote-veiled', veiled);
+  document.getElementById('mkoteveil').hidden = !veiled;
+  box.innerHTML = g.items.map(function (it) {
+    var key = it.src.split('/').pop();
+    var src = (window.MEDIA_IMG && window.MEDIA_IMG[key]) || (window.MEDIA_THUMB && window.MEDIA_THUMB[key]) || 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+    var veilAttr = veiled ? ' style="filter:blur(16px) saturate(.85);transform:scale(1.06)"' : '';
+    return '<div class="mslide"><img class="mview-img protected' + (veiled ? ' kote-blur' : '') + '" data-key="' + key + '" src="' + src + '" alt=""' + veilAttr + '></div>';
+  }).join('');
+  box.scrollTop = 0;
+  loadFullFor(g.items.map(function (it) { return it.src.split('/').pop(); }));
+  box.classList.add('fit');
+  var capEl = document.getElementById('mcap');
+  capEl.style.display = cur.showLink ? '' : 'none';
+  capEl.textContent = g.cap || '';
+  var link = document.getElementById('mpostlink');
+  if (cur.showLink && g.post) { link.href = g.post; link.style.display = ''; } else { link.style.display = 'none'; }
+  var wlink = document.getElementById('mworklink');
+  if (!cur.showLink && g.work) { wlink.href = 'stories.html?work=' + encodeURIComponent(g.work); wlink.textContent = '『' + g.work + '』を読む'; wlink.style.display = ''; } else { wlink.style.display = 'none'; }
+  var plink = document.getElementById('mpostview');
+  if (!cur.showLink && g.items[0].post) { plink.href = g.items[0].post; plink.textContent = g.work ? 'ツイートで読む' : '投稿を見る'; plink.style.display = ''; } else { plink.style.display = 'none'; }
+  var cnt = document.getElementById('mcount');
+  if (g.items.length > 1) { cnt.hidden = false; cnt.textContent = '1 / ' + g.items.length; } else { cnt.hidden = true; }
+  document.getElementById('mhint').hidden = g.items.length < 2;
+  document.getElementById('mprev').classList.toggle('off', cur.i <= 0);
+  document.getElementById('mnext').classList.toggle('off', cur.i >= cur.groups.length - 1);
+}
+function openViewer(groups, i, showLink) {
+  cur.groups = groups; cur.i = i; cur.showLink = showLink;
+  cur.koteRevealed = true;
+  renderViewer();
+  document.getElementById('mview').classList.remove('closing'); document.getElementById('mview').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+function stepViewer(d) {
+  var n = cur.i + d;
+  if (n < 0 || n >= cur.groups.length) return;
+  cur.i = n; cur.koteRevealed = false; renderViewer();
+}
+function closeViewer() {
+  var v = document.getElementById('mview');
+  if (v.hidden || v.classList.contains('closing')) return;
+  v.classList.add('closing');
+  setTimeout(function () { v.hidden = true; v.classList.remove('closing'); document.body.style.overflow = ''; }, 650);
+}
+document.getElementById('mimgs').addEventListener('scroll', function () {
+  var g = cur.groups[cur.i]; if (!g || g.items.length < 2) return;
+  var box = document.getElementById('mimgs');
+  var imgs = box.querySelectorAll('.mslide');
+  var idx = 0;
+  for (var k = 0; k < imgs.length; k++) { if (imgs[k].offsetTop - box.offsetTop <= box.scrollTop + 40) idx = k; }
+  document.getElementById('mcount').textContent = (idx + 1) + ' / ' + g.items.length;
+  if (!cur.showLink) { var pl = document.getElementById('mpostview'); var it2 = g.items[idx]; if (it2 && it2.post) { pl.href = it2.post; pl.style.display = ''; } else { pl.style.display = 'none'; } }
+}, { passive: true });
+document.getElementById('mview-back').addEventListener('click', closeViewer);
+document.getElementById('mview-close').addEventListener('click', closeViewer);
+document.getElementById('mback').addEventListener('click', closeViewer);
+document.getElementById('mkoteveil').addEventListener('click', function () { cur.koteRevealed = true; renderViewer(); });
+document.getElementById('mprev').addEventListener('click', function () { stepViewer(-1); });
+document.getElementById('mnext').addEventListener('click', function () { stepViewer(1); });
+var touchX = null, touchY = null;
+document.getElementById('mimgs').addEventListener('touchstart', function (e) { touchX = e.changedTouches[0].clientX; touchY = e.changedTouches[0].clientY; }, { passive: true });
+document.getElementById('mimgs').addEventListener('touchend', function (e) {
+  if (touchX === null) return;
+  var dx = e.changedTouches[0].clientX - touchX;
+  var dy = e.changedTouches[0].clientY - touchY;
+  touchX = null; touchY = null;
+  if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.5) stepViewer(dx < 0 ? 1 : -1);
+}, { passive: true });
+var ILLUST_GROUPS = toGroups(ITEMS, false);
+ILLUST_GROUPS = ILLUST_GROUPS.filter(function (g) { return !g.kote; }).concat(ILLUST_GROUPS.filter(function (g) { return g.kote; }));
+var TPL_GROUPS = toGroups(TEMPLATES, true);
+fillGrid('grid', ILLUST_GROUPS);
+fillGrid('tgrid', TPL_GROUPS);
+document.getElementById('grid').addEventListener('click', function (e) {
+  var cell = e.target.closest('.cell'); if (!cell) return;
+  openViewer(ILLUST_GROUPS, Number(cell.dataset.i), false);
+});
+var qimg = new URLSearchParams(location.search).get('img');
+if (qimg) {
+  for (var gi = 0; gi < ILLUST_GROUPS.length; gi++) {
+    if (ILLUST_GROUPS[gi].items.some(function (it) { return it.src.split('/').pop() === qimg; })) { openViewer(ILLUST_GROUPS, gi, false); break; }
+  }
+}
+document.getElementById('tgrid').addEventListener('click', function (e) {
+  var cell = e.target.closest('.cell'); if (!cell) return;
+  openViewer(TPL_GROUPS, Number(cell.dataset.i), true);
+});
+
+function fillMediaImages() {
+  if (window.MEDIA_THUMB) {
+    document.querySelectorAll('.cell[data-key]').forEach(function (c) {
+      var uri = window.MEDIA_THUMB[c.dataset.key];
+      if (uri && !c.dataset.filled) { c.style.backgroundImage = 'url(' + uri + ')'; c.dataset.filled = '1'; }
+    });
+  }
+  document.querySelectorAll('.mview-img[data-key]').forEach(function (im) {
+    var full = window.MEDIA_IMG && window.MEDIA_IMG[im.dataset.key];
+    if (full && im.dataset.filled !== 'full') { im.src = full; im.dataset.filled = 'full'; }
+    else if (!full && window.MEDIA_THUMB && window.MEDIA_THUMB[im.dataset.key] && !im.dataset.filled) {
+      im.src = window.MEDIA_THUMB[im.dataset.key]; im.dataset.filled = 'thumb';
+    }
+  });
+}
+(function loadChunks(prefix, n, max, next) {
+  if (n > max) { if (next) next(); return; }
+  var s = document.createElement('script');
+  s.src = prefix + n + '.js';
+  s.onload = function () { fillMediaImages(); loadChunks(prefix, n + 1, max, next); };
+  s.onerror = function () { fillMediaImages(); if (next) next(); };
+  document.head.appendChild(s);
+})('media-thumb-', 1, 2, null);
+var CHUNK_OF = {"ill-20251016-01.jpg": 1, "ill-20251027-01.jpg": 1, "ill-20251101-01.jpg": 1, "ill-20251106-01.jpg": 1, "ill-20251106-02.jpg": 1, "ill-20260408-01.jpg": 1, "ill-20251211-01.jpg": 1, "ill-20251211-03.jpg": 1, "ill-20251211-02.jpg": 1, "ill-20251222-01.jpg": 1, "ill-20251224-01.jpg": 1, "ill-20251231-02.jpg": 1, "ill-20251231-01.jpg": 2, "ill-20251231-03.jpg": 2, "ill-20260101-01.jpg": 2, "ill-20260101-02.jpg": 2, "ill-20260111-01.jpg": 2, "ill-20260115-01.jpg": 2, "ill-20260115-02.jpg": 2, "ill-20260117-01.jpg": 2, "ill-20260203-01.jpg": 2, "ill-20260203-02.jpg": 2, "ill-20260204-01.jpg": 2, "ill-20260217-01.jpg": 2, "ill-20260217-02.jpg": 3, "ill-20260311-01.jpg": 3, "ill-20260311-02.jpg": 3, "ill-20260311-03.jpg": 3, "ill-20260310-01.jpg": 3, "ill-20260315-01.jpg": 3, "ill-20260315-03.jpg": 3, "ill-20260315-02.jpg": 3, "ill-20260405-01.jpg": 3, "ill-20260424-01.jpg": 3, "ill-20260506-01.jpg": 4, "ill-20260509-01.jpg": 4, "ill-20260623-01.jpg": 4, "ill-20260823-01.jpg": 4, "ill-20260823-02.jpg": 4, "tpl-20250726-01.jpg": 4, "tpl-20251015-01.jpg": 4, "tpl-20251015-02.jpg": 4, "tpl-20251025-01.jpg": 4, "tpl-20251025-02.jpg": 4, "tpl-20251103-01.jpg": 5, "tpl-20251103-02.jpg": 5, "tpl-20251108-01.jpg": 5, "tpl-20251201-01.jpg": 5, "tpl-20251201-02.jpg": 5, "tpl-20251201-03.jpg": 5, "tpl-20251201-04.jpg": 5, "tpl-20251215-01.jpg": 5, "tpl-20251222-01.jpg": 5, "tpl-20260116-01.jpg": 6, "tpl-20260119-01.jpg": 6, "tpl-20260209-01.jpg": 6, "tpl-20260214-01.jpg": 6, "tpl-20260217-01.jpg": 6, "tpl-20260221-01.jpg": 6, "tpl-20260222-01.jpg": 6, "tpl-20260228-01.jpg": 6, "tpl-20260228-02.jpg": 7, "tpl-20260302-01.jpg": 7, "tpl-20260303-01.jpg": 7, "tpl-20260304-01.jpg": 7, "tpl-20260418-01.jpg": 7, "tpl-20260418-02.jpg": 7, "tpl-20260506-01.jpg": 7};
+var loadedChunks = {};
+function loadFullFor(keys) {
+  var need = {};
+  keys.forEach(function (k) { if (CHUNK_OF[k]) need[CHUNK_OF[k]] = true; });
+  Object.keys(need).forEach(function (n) {
+    if (loadedChunks[n]) return;
+    loadedChunks[n] = true;
+    var s = document.createElement('script');
+    s.src = 'media-img-' + n + '.js';
+    s.onload = function () { fillMediaImages(); };
+    s.onerror = function () { loadedChunks[n] = false; };
+    document.head.appendChild(s);
+  });
+}
+</script>
+</body>
+</html>

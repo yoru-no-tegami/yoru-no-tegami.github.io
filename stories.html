@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Short stories — Aimless journey</title>
+<link rel="stylesheet" href="style.css?v=318">
+<script src="common.js?v=318"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="title">Short stories</div>
+    <div class="tagline">SS作品一覧</div>
+  </header>
+    <nav class="main">
+    <a href="home.html"><span class="en">Start here</span><span class="jp">トップ</span></a>
+    <a href="database.html"><span class="en">Database</span><span class="jp">設定資料</span></a>
+    <a href="stories.html" class="now"><span class="en">Short stories</span><span class="jp">短編</span></a>
+    <a href="media.html"><span class="en">Media</span><span class="jp">ギャラリー</span></a>
+  </nav>
+
+  <p class="small">作品をタップすると本文が開きます。</p>
+  <div id="works"></div>
+
+  <footer class="site">© akibi_n</footer>
+</div>
+<div class="reader" id="reader" hidden>
+  <div class="reader-back" onclick="closeReader()"></div>
+  <div class="reader-box">
+    <div class="reader-head">
+      <div><h3 id="readerTitle"></h3><div class="reader-meta" id="readerMeta"></div></div>
+      <button class="reader-close" onclick="closeReader()" aria-label="閉じる">×</button>
+    </div>
+    <button type="button" class="mview-nav prev" id="rprev" aria-label="前の作品">‹</button>
+    <button type="button" class="mview-nav next" id="rnext" aria-label="次の作品">›</button>
+    <div class="reader-scroll" id="readerScroll">
+      <div class="reader-body" id="readerBody"></div>
+      <div class="reader-post" id="readerPost"></div>
+    </div>
+  </div>
+</div>
+
+<script src="stories-data.js"></script>
+<script>
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function fmt(s) {
+  return s.split('\n').map(function (line) {
+    var t = esc(line.replace(/\s+$/, ''));
+    return t.trim() ? '<p class="ln">' + t + '</p>' : '<p class="sp"></p>';
+  }).join('');
+}
+
+function renderWorks(WORKS) {
+  window.__WORKS = WORKS;
+  var byDate = WORKS.map(function (w, i) { return { i: i, date: w.date || '' }; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.i - b.i; });
+  var numbers = {}; byDate.forEach(function (x, n) { numbers[x.i] = ('0' + (n + 1)).slice(-2); });
+  document.getElementById('works').innerHTML = WORKS.map(function (w, i) {
+    return '<div class="work" data-i="' + i + '"><span class="work-no">' + numbers[i] + '</span><h3>' + esc(w.title) + '</h3><div class="desc">' + esc(w.desc) + '<br>' + w.date + '　' + w.body.replace(/\s/g, '').length.toLocaleString() + '字</div></div>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('.work'), function (el) {
+    el.addEventListener('click', function () { openReader(+el.getAttribute('data-i')); });
+  });
+  var qw = new URLSearchParams(location.search).get('work');
+  if (qw) { for (var k = 0; k < WORKS.length; k++) { if (WORKS[k].title === qw) { openReader(k); break; } } }
+}
+function openReader(i) {
+  var w = window.__WORKS[i]; if (!w) return;
+  window.__cur = i;
+  document.getElementById('rprev').classList.toggle('off', i <= 0);
+  document.getElementById('rnext').classList.toggle('off', i >= window.__WORKS.length - 1);
+  document.getElementById('readerTitle').textContent = w.title;
+  document.getElementById('readerMeta').innerHTML = '<div class="reader-desc">' + esc(w.desc || '') + '</div><div class="reader-date">' + esc(w.date || '') + '　' + w.body.replace(/\s/g, '').length.toLocaleString() + '字</div>';
+  document.getElementById('readerBody').innerHTML = w.body ? fmt(w.body) : '<p class="small">本文は準備中です。</p>';
+  var rp = '';
+  (w.imgs || []).forEach(function (fn, n) {
+    rp += '<a class="btn" href="media.html?img=' + encodeURIComponent(fn) + '">挿絵を見る' + (w.imgs.length > 1 ? '（' + (n + 1) + '）' : '') + '</a>';
+  });
+  if (w.post) rp += '<a class="btn" href="' + w.post + '" target="_blank" rel="noopener">Twitterで見る</a>';
+  document.getElementById('readerPost').innerHTML = rp;
+  document.getElementById('reader').classList.remove('closing'); document.getElementById('reader').hidden = false;
+  document.getElementById('readerScroll').scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+}
+function stepWork(d) {
+  var n = (window.__cur || 0) + d;
+  if (n < 0 || n >= window.__WORKS.length) return;
+  openReader(n);
+}
+document.getElementById('rprev').addEventListener('click', function () { stepWork(-1); });
+document.getElementById('rnext').addEventListener('click', function () { stepWork(1); });
+var rTouchX = null;
+var rbox = document.querySelector('.reader-box');
+rbox.addEventListener('touchstart', function (e) { rTouchX = e.changedTouches[0].clientX; }, { passive: true });
+rbox.addEventListener('touchend', function (e) {
+  if (rTouchX === null) return;
+  var dx = e.changedTouches[0].clientX - rTouchX; rTouchX = null;
+  if (Math.abs(dx) > 42) stepWork(dx < 0 ? 1 : -1);
+}, { passive: true });
+function closeReader() {
+  var r = document.getElementById('reader');
+  if (r.hidden || r.classList.contains('closing')) return;
+  r.classList.add('closing');
+  setTimeout(function () { r.hidden = true; r.classList.remove('closing'); document.body.style.overflow = ''; }, 650);
+}
+renderWorks(window.STORIES_DATA);
+</script>
+</body>
+</html>
