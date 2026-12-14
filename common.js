@@ -113,7 +113,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var fadeTimer = null;
     var bgmGen = 0, playPending = false;
     function cancelFade() { bgmGen++; if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; } }
-    function stopNow() { cancelFade(); playPending = false; try { audio.pause(); } catch (e) {} audio.volume = BASE_VOL; }
+    function stopNow() { cancelCross(true); cancelFade(); playPending = false; try { audio.pause(); } catch (e) {} audio.volume = BASE_VOL; }
     function fadeTo(target, dur, done) {
       if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
       var from = audio.volume, t0 = Date.now();
@@ -125,7 +125,34 @@ document.addEventListener('DOMContentLoaded', function () {
       }, 30);
     }
     function fadeIn() { fadeTo(BASE_VOL, 1400); }
-    function fadeOutPause() {
+var audioNext = null, crossTimer = null, crossfading = false;
+function cancelCross(pauseNext) { if (crossTimer) { clearInterval(crossTimer); crossTimer = null; } crossfading = false; if (pauseNext && audioNext) { try { audioNext.pause(); } catch (e) {} audioNext.volume = 0; } }
+function startCrossfade() {
+  if (crossfading || !audio || audio.paused || !audio.src || !isFinite(audio.duration)) return;
+  var remain = audio.duration - audio.currentTime;
+  if (remain > 3.2 || remain <= 0.2) return;
+  if (sessionStorage.getItem('bgm') === 'off') return;
+  if (audio.volume < BASE_VOL * 0.7) return;
+  crossfading = true;
+  var old = audio;
+  if (!audioNext || audioNext.src !== old.src) { audioNext = new Audio(); audioNext.preload = 'auto'; audioNext.loop = true; audioNext.src = old.src; }
+  var nxt = audioNext;
+  try { nxt.currentTime = 0; } catch (e) {}
+  nxt.volume = 0;
+  var p = nxt.play();
+  if (p && p.catch) p.catch(function () { crossfading = false; });
+  var t0 = Date.now(), dur = Math.max(800, remain * 1000);
+  crossTimer = setInterval(function () {
+    var k = Math.min(1, (Date.now() - t0) / dur);
+    var ang = k * Math.PI / 2;
+    old.volume = BASE_VOL * Math.cos(ang);
+    nxt.volume = BASE_VOL * Math.sin(ang);
+    if (k >= 1) { clearInterval(crossTimer); crossTimer = null; try { old.pause(); old.currentTime = 0; } catch (e) {} old.volume = BASE_VOL; nxt.volume = BASE_VOL; audio = nxt; audioNext = old; crossfading = false; savePos(); }
+  }, 50);
+}
+setInterval(startCrossfade, 250);
+
+    function fadeOutPause() { cancelCross(true);
       if (audio.paused) return;
       if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
       var from = audio.volume, t0 = Date.now(), dur = 1600, gen = bgmGen;
@@ -136,7 +163,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (k >= 1) { clearInterval(fadeTimer); fadeTimer = null; audio.pause(); audio.volume = BASE_VOL; }
       }, 30);
     }
-    function tryPlay() {
+    function tryPlay() { cancelCross(true);
       cancelFade(); var gen = bgmGen; playPending = true;
       if (audio.paused) audio.volume = 0;
       if (audio.readyState >= 1) seekSaved();
