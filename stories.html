@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Short stories — Aimless journey</title>
-<link rel="stylesheet" href="style.css?v=329">
-<script src="common.js?v=329"></script>
+<link rel="stylesheet" href="style.css?v=330">
+<script src="common.js?v=330"></script>
 </head>
 <body>
 <div class="wrap">
@@ -47,7 +47,7 @@
 function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 function fmt(s) {
   return s.split('\n').map(function (line) {
-    var t = esc(line.replace(/\s+$/, ''));
+    var t = esc(line.replace(/\s+$/, '')).replace(/《《([^》]+)》》/g, '<span class="kenten">$1</span>');
     return t.trim() ? '<p class="ln">' + t + '</p>' : '<p class="sp"></p>';
   }).join('');
 }

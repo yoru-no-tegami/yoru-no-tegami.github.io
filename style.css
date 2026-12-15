@@ -798,3 +798,6 @@ nav.main a.now .en::first-letter{ font-size:1.45em; line-height:.9; color:var(--
 
 /* v329 SS reader wider */
 .reader-box{ left:6px; right:6px; max-width:680px; }
+
+/* v330 kenten emphasis dots */
+.kenten{ -webkit-text-emphasis:filled dot var(--rose-deep,#8e4a5b); text-emphasis:filled dot var(--rose-deep,#8e4a5b); -webkit-text-emphasis-position:over right; text-emphasis-position:over right; }
