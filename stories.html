@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Short stories — Aimless journey</title>
-<link rel="stylesheet" href="style.css?v=327">
-<script src="common.js?v=327"></script>
+<link rel="stylesheet" href="style.css?v=328">
+<script src="common.js?v=328"></script>
 </head>
 <body>
 <div class="wrap">
@@ -90,13 +90,15 @@ function stepWork(d) {
 }
 document.getElementById('rprev').addEventListener('click', function () { stepWork(-1); });
 document.getElementById('rnext').addEventListener('click', function () { stepWork(1); });
-var rTouchX = null;
+var rTouchX = null, rTouchY = null;
 var rbox = document.querySelector('.reader-box');
-rbox.addEventListener('touchstart', function (e) { rTouchX = e.changedTouches[0].clientX; }, { passive: true });
+rbox.addEventListener('touchstart', function (e) { rTouchX = e.changedTouches[0].clientX; rTouchY = e.changedTouches[0].clientY; }, { passive: true });
 rbox.addEventListener('touchend', function (e) {
   if (rTouchX === null) return;
-  var dx = e.changedTouches[0].clientX - rTouchX; rTouchX = null;
-  if (Math.abs(dx) > 42) stepWork(dx < 0 ? 1 : -1);
+  var dx = e.changedTouches[0].clientX - rTouchX;
+  var dy = e.changedTouches[0].clientY - rTouchY;
+  rTouchX = null; rTouchY = null;
+  if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.5) stepWork(dx < 0 ? 1 : -1);
 }, { passive: true });
 function closeReader() {
   var r = document.getElementById('reader');
