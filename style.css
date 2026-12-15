@@ -795,3 +795,6 @@ nav.main a.now .en::first-letter{ font-size:1.45em; line-height:.9; color:var(--
 .reader .mview-nav.next{ right:6px; }
 .reader-scroll{ padding-left:54px; padding-right:54px; }
 .reader-head{ padding-left:54px; padding-right:54px; }
+
+/* v329 SS reader wider */
+.reader-box{ left:6px; right:6px; max-width:680px; }
