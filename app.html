@@ -171,7 +171,7 @@ setInterval(startCrossfade, 250);
   });
   var awayWasPlaying = false;
   window.addEventListener('message', function (e) {
-    if (e.data && e.data.type === 'bgm-away' && audio && !audio.paused) { awayWasPlaying = true; fadeOutPause(); savePos(); }
+    if (e.data && e.data.type === 'bgm-away' && audio && !audio.paused) { awayWasPlaying = true; fadeOutPause(); savePos(); } if (e.data && e.data.type === 'bgm-back') resumeAway();
   });
   function resumeAway() { if (awayWasPlaying && sessionStorage.getItem('bgm') !== 'off') { awayWasPlaying = false; tryPlay(); } }
   window.addEventListener('focus', resumeAway);
