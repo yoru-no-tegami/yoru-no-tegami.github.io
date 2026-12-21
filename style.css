@@ -811,3 +811,6 @@ nav.main a.now .en::first-letter{ font-size:1.45em; line-height:.9; color:var(--
 .detail-post summary{cursor:pointer;list-style:none;font-size:13px;color:var(--rose-deep)}
 .detail-post summary::-webkit-details-marker{display:none}
 .detail-body{margin-top:10px;font-size:13px;line-height:1.95;white-space:normal}
+
+.detail-post .tri{display:inline-block;font-size:9px;margin-right:7px;color:var(--rose);transition:transform .35s}
+.detail-post[open ] .tri{transform:rotate(90deg)}
