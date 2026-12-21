@@ -805,3 +805,9 @@ nav.main a.now .en::first-letter{ font-size:1.45em; line-height:.9; color:var(--
 .tanka{margin:64px 0 8px;text-align:center}
 .tanka-title{font-size:15px;letter-spacing:.35em;color:var(--rose-deep);font-weight:500;margin:0 0 34px}
 .tanka-poem{margin:0 auto 30px;font-size:13.5px;line-height:2.1;letter-spacing:.08em}
+
+.detail-intro{font-size:12px;line-height:1.9;color:var(--dim,#8a6d76);margin:4px 0 18px}
+.detail-post{border-bottom:1px solid #f0dde3;padding:10px 2px}
+.detail-post summary{cursor:pointer;list-style:none;font-size:13px;color:var(--rose-deep)}
+.detail-post summary::-webkit-details-marker{display:none}
+.detail-body{margin-top:10px;font-size:13px;line-height:1.95;white-space:normal}
