@@ -801,3 +801,7 @@ nav.main a.now .en::first-letter{ font-size:1.45em; line-height:.9; color:var(--
 
 /* v330 kenten emphasis dots */
 .kenten{ -webkit-text-emphasis:filled dot var(--rose-deep,#8e4a5b); text-emphasis:filled dot var(--rose-deep,#8e4a5b); -webkit-text-emphasis-position:over right; text-emphasis-position:over right; }
+
+.tanka{margin:64px 0 8px;text-align:center}
+.tanka-title{font-size:15px;letter-spacing:.35em;color:var(--rose-deep);font-weight:500;margin:0 0 34px}
+.tanka-poem{margin:0 auto 30px;font-size:13.5px;line-height:2.1;letter-spacing:.08em}
