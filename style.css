@@ -814,3 +814,5 @@ nav.main a.now .en::first-letter{ font-size:1.45em; line-height:.9; color:var(--
 
 .detail-post .tri{display:inline-block;font-size:9px;margin-right:7px;color:var(--rose);transition:transform .35s}
 .detail-post[open ] .tri{transform:rotate(90deg)}
+
+.tanka-sep{color:var(--rose);font-size:10px;margin:-14px 0 16px}
