@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Database — Aimless journey</title>
-<link rel="stylesheet" href="style.css?v=354">
-<script src="common.js?v=354"></script>
+<link rel="stylesheet" href="style.css?v=355">
+<script src="common.js?v=355"></script>
 <style>.info-item{padding:9px 2px;border-bottom:1px solid #f3ecec;line-height:1.8;font-size:12.5px}.info-k{color:var(--rose-deep);font-size:11.5px;letter-spacing:.06em;margin-bottom:2px}.pair-head,.pair-row{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;padding:9px 0;border-bottom:1px solid #f3ecec;font-size:12.5px;line-height:1.8}.pair-head{text-align:center;border-bottom:none;padding-bottom:2px}.pair-row .c{text-align:left}.pair-label{grid-column:1/-1;color:var(--rose-deep);font-size:11.5px;letter-spacing:.06em;text-align:center}</style>
 </head>
 <body class="db-page">
@@ -256,19 +256,6 @@ document.querySelectorAll('#tpl-cat-6 + .tpl-body .detail-post').forEach(functio
     if (sm) window.scrollTo({ top: Math.max(0, window.scrollY + sm.getBoundingClientRect().top - 48), behavior: 'smooth' });
   });
   d.appendChild(cb);
-});
-document.querySelectorAll('#tpl-cat-6 + .tpl-body > .pair-row, #tpl-cat-6 + .tpl-body .info-item').forEach(function (item) {
-  var cb = document.createElement('button');
-  cb.type = 'button'; cb.className = 'tpl-close'; cb.textContent = '閉じる';
-  cb.style.gridColumn = '1 / -1';
-  cb.addEventListener('click', function () {
-    var body = item.closest('.tpl-body');
-    if (!body) return;
-    var h = body.previousElementSibling;
-    body.classList.remove('open');
-    if (h) { h.classList.remove('open'); window.scrollTo({ top: Math.max(0, window.scrollY + h.getBoundingClientRect().top - 48), behavior: 'smooth' }); }
-  });
-  item.appendChild(cb);
 });
 document.querySelectorAll('.tpl-toc a').forEach(function (a) {
   a.addEventListener('click', function () {
