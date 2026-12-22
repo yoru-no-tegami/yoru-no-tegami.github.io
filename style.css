@@ -804,6 +804,8 @@ nav.main a.now .en::first-letter{ font-size:1.45em; line-height:.9; color:var(--
 
 .tanka{margin:64px 0 8px;text-align:center}
 .tanka-title{font-size:15px;letter-spacing:.35em;color:var(--rose-deep);font-weight:500;margin:0 0 34px}
+.tanka-sub{font-size:13px;letter-spacing:.3em;color:var(--rose-deep);font-weight:500;margin:44px 0 30px}
+.tanka-sub:first-of-type{margin-top:0}
 .tanka-poem{margin:0 auto 30px;font-size:13.5px;line-height:2.1;letter-spacing:.08em}
 
 .detail-intro{font-size:12px;line-height:1.9;color:var(--dim,#8a6d76);margin:4px 0 18px}
